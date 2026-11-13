@@ -1,0 +1,71 @@
+# -*- mode: Perl -*-
+# vim: syntax=perl
+
+=begin comment
+
+  BookML: bookdown flavoured GitBook port for LaTeXML
+  Copyright (C) 2021-26 Vincenzo Mantova <v.l.mantova@leeds.ac.uk>
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+=end comment
+
+=cut
+
+package LaTeXML::Package::Pool;
+use strict;
+use warnings;
+
+DefConditional('\if@bookml', sub { 1; });
+
+PushValue(SEARCHPATHS => pathname_absolute(pathname_canonical("bookml/bindings/v$LaTeXML::VERSION-perl")));
+
+# add commands to be digested in afterDigest
+# the body can refer to the arguments via #1, #2, ...
+DefPrimitive('\bml@at@afterdigest Token Undigested', sub {
+  my ($stomach, $cs, $body) = @_;
+  my $defn = LookupDefinition($cs);
+  push(@{ $$defn{afterDigest} }, sub {
+    my ($stomach, $whatsit) = @_;
+    my @args = $whatsit->getArgs;
+    DefMacroI('\bml@after@digest@tmp', '{}' x @args, ToString($body));
+    $stomach->digest(Invocation(T_CS('\bml@after@digest@tmp'), map { $_ ? Tokens($_->revert) : $_ } @args));
+  });
+  return;
+});
+
+my $selectfont = LookupDefinition(T_CS('\selectfont'));
+push(@{ $$selectfont{afterDigest} }, sub {
+  my ($stomach) = @_;
+  my $size = ToString(Expand(T_CS('\f@size')));
+  MergeFont(size => $size);
+  $stomach->digest(T_CS('\size@update'));
+});
+
+Let(T_CS('\LaTeXMLgenerator'), T_CS('\LaTeXML'));
+AtBeginDocument('\lx@save@parameter{bml-generator}{latexml}');
+AtBeginDocument('\lx@save@parameter{bml-generator-version}{\LaTeXMLversion}');
+
+DefPrimitive('\bml@init@schema', sub { RelaxNGSchema('bookml/schema'); });
+
+# LaTeXML leaves \@classoptionslist even after \documentclass
+if (grep { m/\.cls\.ltxml_loaded|\.cls_loaded$/ } keys %{ $STATE->{value} }) {
+  DefMacro('\@classoptionslist','') if XEquals(T_CS('\@classoptionslist'),T_CS('\relax'));
+}
+
+DefMacro('\bml@generator@engine', 'perl');
+
+InputDefinitions('bookml/bookml-init.sty', noltxml => 1);
+
+1;
