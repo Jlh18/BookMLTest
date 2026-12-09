@@ -1,0 +1,98 @@
+\documentclass[british,oneside,11pt]{amsart}
+
+%%% RECOMMENDED
+% better accented letters and ligatures in PDF
+\usepackage[T1]{fontenc}
+% set language of outputs (due to issues with TeX Live >= 2025 and LaTeXML <= 0.8.8, put 'british' in the *class* options!)
+\usepackage{babel}
+% PDF hyperlinks and metadata
+\usepackage[pdfusetitle,colorlinks]{hyperref}
+% higher quality variant of Computer Modern
+\usepackage{lmodern}
+% title and author
+\title{Group Theory}
+\author{Joseph Hua}
+
+%%% OPTIONAL
+% additional BookML and LaTeXML functionality
+\usepackage{bookml/bookml}
+% additional versions of the document (e.g. large print) for inclusion in the HTML output
+\bmlAltFormat{\jobname.pdf}{PDF (serif)} % this version is always included unless it's given an empty name
+\bmlAltFormat{\jobname-sans.pdf}{PDF (sans serif)}
+\bmlAltFormat{\jobname-sans-large.pdf}{PDF (sans, large)}
+% simple way of generating a large print PDF (~19% bigger) without changing pagination
+\ifcsname bmlCrop\endcsname\usepackage{crop}\fi
+% short text description used for PDF and SCORM metadata
+\hypersetup{pdfsubject={Group Theory notes for Linear Algebra and Groups MATH40003 Spring 2027.}}
+
+%% Joseph's Macros
+\newcommand{\st}{\, | \,}
+
+\begin{document}
+
+\maketitle
+
+\section{Groups and subgroups}
+
+\begin{definition}
+  Suppose $S$ is a set.
+  A \emph{binary operation} $*$ on $S$ assigns to each pair of
+  elements $(a,b) \in S \times S$ an element $a * b$ in $S$.
+  More formally, $*$ is a function $* : S \times S \to S$.
+\end{definition}
+
+\begin{exercise}
+  We could equivalently describe a binary operation $*$
+  as a function $* : S \to (S \to S)$.
+  This is because for any three sets $X$, $Y$ and $Z$,
+  there is a bijection between the set
+  of functions $X \times Y \to Z$
+  and the set of functions $X \to (Y \to Z)$,
+  given by taking a function $f : X \times Y \to Z$
+  to the function $x \mapsto (y \mapsto f(x,y))$.
+
+  In fact, $* : S \to (S \to S)$ is how a binary operation
+  is usually defined in Lean (there it is just called \texttt{Mul}).
+  %TODO: link to Lean file.
+\end{exercise}
+
+The notion of a binary operation is very general. 
+Here are some examples involving $M_2(\R)$,
+the set of 2 by 2 real number matrices: 
+% TODO: link to M_2(\R) in Linear algebra notes
+not all of them will lead to groups!
+
+\begin{example}
+  Let $S = M_2(\R)$.
+  The following are binary operatios on $S$.
+
+  \begin{itemize}
+  \item $a * b = ab$ is the multiplication of matrices the $a$ and $b$.
+  \item $a * b = a + b$ is the sum of the matrices $a$ and $b$.
+  \item $a * b = a$ (projection to the first coordinate).
+  \item $a * b = ab - ba$ (called the \emph{Lie product}).
+  \item Let $S_1 := \{ a \in M_2(\R) \st a is invertible \}$.
+    The usual matrix multiplication of matrices in $S_1$
+    gives us a binary operation on $S_1$.
+  \item The sum of two invertible matrices is not always invertible,
+    so we cannot define a binary operation on $S_1$ using $a * b = a + b$.
+  \end{itemize}
+
+\end{example}
+
+
+%%% OPTIONAL
+% footer for HTML output (will not appear in the PDF)
+\begin{lxFooter}
+  Compiled with BookML \BookMLversion.
+\end{lxFooter}
+
+% copyright notice for PDF output (will not appear in the HTML)
+\iflatexml\else
+\bigskip
+\begin{center}
+  {\small Compiled with BookML \BookMLversion.}
+\end{center}
+\fi
+
+\end{document}
