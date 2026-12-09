@@ -1,0 +1,8 @@
+*.pdf
+*.aux
+*.fls
+*.dvi
+*.log
+*.out
+*.fdb_latexmk
+
